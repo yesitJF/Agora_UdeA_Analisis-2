@@ -5,6 +5,7 @@ import { PageHeader } from "../components/PageHeader"
 import { ProfileForm } from "../components/ProfileForm"
 import { MENSAJES } from "../constants/mensajes"
 import { usePerfil } from "../hooks/usePerfil"
+import { urlApi } from "../services/api"
 
 export function ProfilePage() {
   const datos = usePerfil()
@@ -35,7 +36,7 @@ export function ProfilePage() {
             <article className="tarjeta perfil-tarjeta">
               {datos.perfil.fotoUrl ? (
                 <img
-                  src={datos.perfil.fotoUrl}
+                  src={urlApi(datos.perfil.fotoUrl)}
                   alt=""
                   className="foto-perfil"
                 />

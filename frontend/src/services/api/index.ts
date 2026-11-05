@@ -16,6 +16,10 @@ import { limpiarSesion, obtenerSesion } from "./session"
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "")
 
+export function urlApi(ruta: string) {
+  return `${API_URL}${ruta}`
+}
+
 export class ErrorApi extends Error {
   constructor(
     public codigo: string,
@@ -33,7 +37,7 @@ async function solicitud<T>(
 ): Promise<T> {
   const sesion = obtenerSesion()
   const esFormData = opciones.body instanceof FormData
-  const respuesta = await fetch(`${API_URL}${ruta}`, {
+  const respuesta = await fetch(urlApi(ruta), {
     ...opciones,
     headers: {
       ...(!esFormData && opciones.body
@@ -55,7 +59,7 @@ async function solicitud<T>(
       mensaje: MENSAJES.errorInesperado,
     }
     try {
-      error = ((await respuesta.json()) as ErrorApiBody)
+      error = (await respuesta.json()) as ErrorApiBody
     } catch {
       // La respuesta no cumple el contrato; se conserva el error normalizado.
     }
@@ -124,7 +128,32 @@ export const api = {
     tamano: number
   }) => solicitud<Pagina<Material>>(`/api/materiales${query(filtros)}`),
   publicarMaterial: (datos: FormData) =>
-    solicitud<Material>("/api/materiales", { method: "POST", body: datos }),
+    solicitud<void>("/api/materiales", { method: "POST", body: datos }),
+  descargarMaterial: async (id: string) => {
+    const sesion = obtenerSesion()
+    const respuesta = await fetch(urlApi(`/api/materiales/${id}/archivo`), {
+      headers: sesion ? { Authorization: `Bearer ${sesion.token}` } : {},
+    })
+    if (respuesta.status === 401) {
+      limpiarSesion()
+      if (window.location.pathname !== "/login") window.location.assign("/login")
+    }
+    if (!respuesta.ok) {
+      throw new ErrorApi(
+        "DESCARGA_INVALIDA",
+        "No fue posible descargar el material.",
+        {},
+        respuesta.status,
+      )
+    }
+    return {
+      contenido: await respuesta.blob(),
+      nombre:
+        respuesta.headers
+          .get("Content-Disposition")
+          ?.match(/filename="([^"]+)"/)?.[1] ?? `material-${id}`,
+    }
+  },
   listarComunidades: () => solicitud<Comunidad[]>("/api/comunidades"),
   crearComunidad: (datos: object) =>
     solicitud<Comunidad>("/api/comunidades", {

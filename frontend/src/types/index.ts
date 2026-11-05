@@ -52,7 +52,7 @@ export interface Material {
   titulo: string
   tipoArchivo: string
   asignatura: string
-  autor: Autor | string
+  autor: Autor
   fecha: string
 }
 
