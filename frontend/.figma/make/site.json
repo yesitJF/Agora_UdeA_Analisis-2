@@ -1,0 +1,10 @@
+{
+  "description": "Red social académica para estudiantes de la Universidad de Antioquia, con publicaciones, materiales de estudio, comunidades y perfiles para conectar y compartir.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
