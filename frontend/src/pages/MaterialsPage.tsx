@@ -7,14 +7,14 @@ import { PageHeader } from "../components/PageHeader"
 import { MENSAJES } from "../constants/mensajes"
 import { useMateriales } from "../hooks/useMateriales"
 
-export function MaterialsPage() {
+export function MaterialsPage({ propias = false }: { propias?: boolean }) {
   const [programaId, setProgramaId] = useState("")
   const [asignaturaId, setAsignaturaId] = useState("")
-  const datos = useMateriales(asignaturaId, programaId)
+  const datos = useMateriales(asignaturaId, programaId, propias)
   const mensaje = (useLocation().state as { mensaje?: string } | null)?.mensaje
   return (
     <>
-      <PageHeader
+      {propias ? <h2 className="titulo-perfil">Mis materiales académicos</h2> : <PageHeader
         eyebrow="Biblioteca colaborativa"
         titulo="Material académico"
         descripcion="Recursos compartidos por estudiantes para aprender mejor, juntos."
@@ -23,7 +23,7 @@ export function MaterialsPage() {
             Compartir material
           </Link>
         }
-      />
+      />}
       {mensaje && <div className="alerta exito">{mensaje}</div>}
       <div className="filtros-select">
         <div>
@@ -53,7 +53,7 @@ export function MaterialsPage() {
           >
             <option value="">Todas las asignaturas</option>
             {datos.catalogos.asignaturas
-              .filter((a) => !programaId || a.programaId === programaId)
+              .filter((a) => !programaId || String(a.programaId) === programaId)
               .map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.nombre}
@@ -71,7 +71,7 @@ export function MaterialsPage() {
       >
         <div className="rejilla-tarjetas">
           {datos.materiales.map((material) => (
-            <MaterialCard key={material.id} material={material} />
+            <MaterialCard key={material.id} material={material} actualizar={datos.reintentar} />
           ))}
         </div>
         {datos.hayMas && (

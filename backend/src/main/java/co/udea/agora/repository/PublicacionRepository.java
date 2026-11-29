@@ -6,8 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface PublicacionRepository {
-    Long crear(UUID autorId, String titulo, String contenido, String categoria);
-    List<Publicacion> listar(String categoria, int pagina, int tamano, UUID usuarioId);
+    Long crear(UUID autorId, String titulo, String contenido, String categoria, java.util.Map<String,String> atributos, String imagen);
+    List<Publicacion> listar(String categoria, int pagina, int tamano, UUID usuarioId, String q, boolean propias, boolean vigentes, String area, String estado);
     Optional<Publicacion> buscar(Long id, UUID usuarioId);
     boolean existe(Long id);
     boolean esAutor(Long id, UUID autorId);

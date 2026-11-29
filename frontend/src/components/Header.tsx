@@ -4,6 +4,9 @@ import { Brand } from "./Brand"
 
 const enlaces = [
   { to: "/", texto: "Inicio" },
+  { to: "/anuncios", texto: "Anuncios" },
+  { to: "/proyectos", texto: "Proyectos" },
+  { to: "/ofertas", texto: "Ofertas" },
   { to: "/material", texto: "Material académico" },
   { to: "/comunidades", texto: "Comunidades" },
 ]
@@ -27,6 +30,7 @@ export function Header() {
               {enlace.texto}
             </NavLink>
           ))}
+          {sesion?.usuario.tipo === "ADMINISTRADOR" && <NavLink to="/admin">Administración</NavLink>}
         </nav>
         <div className="usuario-menu">
           <NavLink to="/perfil" className="perfil-enlace">

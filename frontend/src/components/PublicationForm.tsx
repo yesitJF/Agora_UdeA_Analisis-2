@@ -1,5 +1,6 @@
 import { useState } from "react"
-import { useNavigate } from "react-router"
+import { areas, estadosProyecto, etiquetas, tableros, tiposAnuncio } from "../constants/publicaciones"
+import { useNavigate, useSearchParams } from "react-router"
 import { CATEGORIAS_PUBLICACION } from "../constants/catalogos"
 import { PUBLICACION_TITULO_MAX } from "../constants/limites"
 import { MENSAJES } from "../constants/mensajes"
@@ -11,10 +12,14 @@ import { FieldError } from "./FieldError"
 export function PublicationForm() {
   const { crearPublicacion } = useCrearPublicacion()
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const inicial = params.get("categoria") || "General"
+  const [atributos,setAtributos] = useState<Record<string,string>>({})
+  const [imagen,setImagen] = useState<File | null>(null)
   const [datos, setDatos] = useState({
     titulo: "",
     contenido: "",
-    categoria: "General",
+    categoria: CATEGORIAS_PUBLICACION.some(c=>c===inicial) ? inicial : "General",
   })
   const [errores, setErrores] = useState<Record<string, string>>({})
   const [cargando, setCargando] = useState(false)
@@ -27,8 +32,19 @@ export function PublicationForm() {
     setCargando(true)
     setErrores({})
     try {
-      await crearPublicacion(datos)
-      navigate("/", { state: { recargar: true } })
+      let contenidoImagen: string | undefined
+      if (imagen && datos.categoria === "Producto o servicio") {
+        if (!["image/jpeg","image/png"].includes(imagen.type) || imagen.size>5*1024*1024)
+          throw new Error("Selecciona una imagen JPG o PNG de máximo 5 MB.")
+        contenidoImagen = await new Promise<string>((resolve,reject)=>{
+          const lector = new FileReader()
+          lector.onload = () => resolve(String(lector.result))
+          lector.onerror = () => reject(new Error("No se pudo leer la imagen."))
+          lector.readAsDataURL(imagen)
+        })
+      }
+      await crearPublicacion({...datos, atributos, imagen: contenidoImagen})
+      navigate(tableros[datos.categoria] || "/", { state: { mensaje: "Publicación creada correctamente." } })
     } catch (error) {
       const err = error as ErrorApi
       setErrores({ ...err.campos, general: err.message })
@@ -36,8 +52,17 @@ export function PublicationForm() {
       setCargando(false)
     }
   }
+  function campo(nombre: string, opciones?: string[], tipo="text", obligatorio=true) {
+    const comun = {value: atributos[nombre] || "", required: obligatorio,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setAtributos({...atributos,[nombre]:e.target.value})}
+    return <label>{etiquetas[nombre]}{!obligatorio && " (opcional)"}
+      {opciones ? <select {...comun}><option value="">Selecciona una opción</option>{opciones.map(x=><option key={x}>{x}</option>)}</select>
+        : <input {...comun} type={tipo} min={tipo==="number" ? 0 : undefined} step={tipo==="number" ? "any" : undefined} />}
+      <FieldError id={nombre+"-error"} mensaje={errores[nombre]} />
+    </label>
+  }
   return (
-    <form className="tarjeta formulario-grande" onSubmit={enviar} noValidate>
+    <form className="tarjeta formulario-grande" onSubmit={enviar}>
       {errores.general && (
         <div className="alerta error" role="alert">
           {errores.general} Puedes corregirlo y reintentar.
@@ -60,7 +85,7 @@ export function PublicationForm() {
       <select
         id="categoria"
         value={datos.categoria}
-        onChange={(e) => setDatos({ ...datos, categoria: e.target.value })}
+        onChange={(e) => { setDatos({ ...datos, categoria: e.target.value }); setAtributos({}); setImagen(null) }}
       >
         {CATEGORIAS_PUBLICACION.map((categoria) => (
           <option key={categoria}>{categoria}</option>
@@ -74,6 +99,12 @@ export function PublicationForm() {
         onChange={(e) => setDatos({ ...datos, contenido: e.target.value })}
       />
       <FieldError id="contenido-error" mensaje={errores.contenido} />
+      {datos.categoria === "Anuncio" && <>{campo("tipo",tiposAnuncio)}{campo("vigencia",undefined,"date")}{campo("contacto",undefined,"text",false)}</>}
+      {datos.categoria === "Proyecto" && <>{campo("area",areas)}{campo("estado",estadosProyecto)}{campo("perfiles")}</>}
+      {datos.categoria === "Producto o servicio" && <>{campo("tipo",["Producto","Servicio"])}{campo("precio",undefined,"number")}{campo("contacto")}
+        <label>Imagen opcional (JPG o PNG, hasta 5 MB)<input type="file" accept="image/jpeg,image/png" onChange={e=>setImagen(e.target.files?.[0] ?? null)} /></label>
+        <FieldError id="imagen-error" mensaje={errores.imagen} />
+      </>}
       <div className="acciones-formulario">
         <Button
           type="button"

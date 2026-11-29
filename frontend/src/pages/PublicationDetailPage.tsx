@@ -1,5 +1,7 @@
 import { useState } from "react"
 import { useNavigate, useParams } from "react-router"
+import { ReportForm } from "../components/ReportForm"
+import { etiquetas } from "../constants/publicaciones"
 import { Button } from "../components/Button"
 import { CommentForm } from "../components/CommentForm"
 import { CommentList } from "../components/CommentList"
@@ -13,6 +15,7 @@ export function PublicationDetailPage() {
   const navigate = useNavigate()
   const detalle = usePublicacion(id)
   const comentarios = useComentarios(id)
+  const [errorAccion,setErrorAccion] = useState("")
   const [eliminando, setEliminando] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const eliminar = async () => {
@@ -23,8 +26,8 @@ export function PublicationDetailPage() {
     )
       return
     setEliminando(true)
-    await detalle.eliminar()
-    navigate("/")
+    try { await detalle.eliminar(); navigate("/", {state:{mensaje:"Publicación eliminada."}}) }
+    catch (e) { setErrorAccion((e as Error).message); setEliminando(false) }
   }
   return (
     <div className="pagina-angosta">
@@ -84,6 +87,10 @@ export function PublicationDetailPage() {
               <p className="contenido-publicacion">
                 {detalle.publicacion.contenido}
               </p>
+              <dl>{Object.entries(detalle.publicacion.atributos || {}).filter(([,v])=>v).map(([k,v])=><div key={k}><dt><strong>{etiquetas[k] || k}</strong></dt><dd>{v}</dd></div>)}</dl>
+              {detalle.publicacion.imagen && <img src={detalle.publicacion.imagen} alt={detalle.publicacion.titulo} />}
+              {!detalle.publicacion.esMia && <ReportForm id={id} />}
+              {errorAccion && <p role="alert">{errorAccion}</p>}
             </article>
             <section className="tarjeta seccion-comentarios">
               <h2>Conversación</h2>

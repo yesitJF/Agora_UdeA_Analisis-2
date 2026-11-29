@@ -45,36 +45,35 @@ public class MaterialRepositoryJdbc implements MaterialRepository {
                 .fecha(fecha.toInstant().atOffset(java.time.ZoneOffset.UTC))
                 .build();
     }
-    private String filtro(Long asignaturaId, Long programaId) {
-        return (asignaturaId == null ? "" : " AND m.asignatura_id=?")
-                + (programaId == null ? "" : " AND m.programa_id=?");
+    private static final String SELECT = """
+            SELECT m.*, a.nombre asignatura, p.nombre programa, u.nombre autor_nombre
+            FROM material_academico m JOIN asignatura a ON a.id=m.asignatura_id
+            JOIN programa_academico p ON p.id=m.programa_id JOIN usuario u ON u.id=m.autor_id
+            """;
+    private Resumen resumen(java.sql.ResultSet rs, int fila) throws java.sql.SQLException {
+        return new Resumen(rs.getLong("id"),rs.getString("titulo"),rs.getString("tipo_archivo"),
+                rs.getString("asignatura"),rs.getString("programa"),rs.getString("descripcion"),
+                rs.getString("nombre_archivo"),rs.getLong("tamano_bytes"),rs.getObject("autor_id",UUID.class),
+                rs.getString("autor_nombre"),rs.getTimestamp("fecha").toInstant().toString());
     }
-    private Object[] parametros(Long asignaturaId, Long programaId) {
-        return programaId == null && asignaturaId == null ? new Object[]{} :
-                asignaturaId == null ? new Object[]{programaId} :
-                programaId == null ? new Object[]{asignaturaId} : new Object[]{asignaturaId, programaId};
+    public Optional<Resumen> detalle(Long id) {
+        return jdbc.query(SELECT+" WHERE m.id=?",this::resumen,id).stream().findFirst();
     }
-    public List<Resumen> listar(Long asignaturaId, Long programaId, int pagina, int tamano) {
-        String sql = """
-                SELECT m.id,m.titulo,m.tipo_archivo,m.fecha,a.nombre asignatura,
-                       u.id autor_id,u.nombre autor_nombre
-                FROM material_academico m
-                JOIN asignatura a ON a.id=m.asignatura_id
-                JOIN usuario u ON u.id=m.autor_id
-                WHERE 1=1 %s
-                ORDER BY m.fecha DESC LIMIT ? OFFSET ?
-                """.formatted(filtro(asignaturaId, programaId));
-        Object[] base = parametros(asignaturaId, programaId);
-        Object[] args = java.util.Arrays.copyOf(base, base.length + 2);
-        args[base.length] = tamano; args[base.length + 1] = (pagina - 1) * tamano;
-        return jdbc.query(sql, (rs, row) -> new Resumen(rs.getLong("id"), rs.getString("titulo"),
-                rs.getString("tipo_archivo"), rs.getString("asignatura"),
-                UUID.fromString(rs.getString("autor_id")), rs.getString("autor_nombre"),
-                rs.getTimestamp("fecha").toInstant().toString()), args);
+    public boolean eliminar(Long id, UUID autorId) {
+        return jdbc.update("DELETE FROM material_academico WHERE id=? AND autor_id=?",id,autorId)==1;
     }
-    public long contar(Long asignaturaId, Long programaId) {
-        String sql = "SELECT COUNT(*) FROM material_academico m WHERE 1=1 " + filtro(asignaturaId, programaId);
-        return jdbc.queryForObject(sql, Long.class, parametros(asignaturaId, programaId));
+    private static final String FILTROS = """
+            WHERE (cast(? as bigint) IS NULL OR m.asignatura_id=?)
+            AND (cast(? as bigint) IS NULL OR m.programa_id=?)
+            AND (cast(? as uuid) IS NULL OR m.autor_id=?)
+            """;
+    public List<Resumen> listar(Long asignaturaId, Long programaId, UUID autorId, int pagina, int tamano) {
+        return jdbc.query(SELECT+FILTROS+" ORDER BY m.fecha DESC,m.id DESC LIMIT ? OFFSET ?",this::resumen,
+                asignaturaId,asignaturaId,programaId,programaId,autorId,autorId,tamano+1,(long)(pagina-1)*tamano);
+    }
+    public long contar(Long asignaturaId, Long programaId, UUID autorId) {
+        return jdbc.queryForObject("SELECT count(*) FROM material_academico m "+FILTROS,Long.class,
+                asignaturaId,asignaturaId,programaId,programaId,autorId,autorId);
     }
     public Optional<MaterialAcademico> buscar(Long id) {
         return jdbc.query("SELECT * FROM material_academico WHERE id=?", this::mapear, id)

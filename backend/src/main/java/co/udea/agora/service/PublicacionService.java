@@ -13,13 +13,15 @@ import org.springframework.stereotype.Service;
 public class PublicacionService {
     private final PublicacionRepository publicaciones;
     public PublicacionService(PublicacionRepository publicaciones) { this.publicaciones = publicaciones; }
-    public Long crear(UUID autorId, String titulo, String contenido, String categoria) {
+    public Long crear(UUID autorId, String titulo, String contenido, String categoria, java.util.Map<String,String> atributos, String imagen) {
         Publicacion.validar(titulo, contenido, categoria);
-        return publicaciones.crear(autorId, titulo.trim(), contenido.trim(), categoria);
+        var campos = CamposPublicacion.validar(categoria, atributos, imagen);
+        return publicaciones.crear(autorId, titulo.trim(), contenido.trim(), categoria, campos, imagen);
     }
-    public java.util.List<Publicacion> listar(String categoria, int pagina, int tamano, UUID usuarioId) {
+    public java.util.List<Publicacion> listar(String categoria, int pagina, int tamano, UUID usuarioId, String q, boolean propias, boolean vigentes, String area, String estado) {
         if (pagina < 1 || tamano < 1 || tamano > 50) throw new ValidacionException(java.util.Map.of("pagina", "La paginación no es válida."));
-        return publicaciones.listar(categoria, pagina, tamano + 1, usuarioId);
+        if (!q.isBlank() && q.trim().length()<3) throw new ValidacionException(java.util.Map.of("q","Ingresa al menos 3 caracteres."));
+        return publicaciones.listar(categoria, pagina, tamano, usuarioId, q, propias, vigentes, area, estado);
     }
     public Publicacion buscar(Long id, UUID usuarioId) {
         return publicaciones.buscar(id, usuarioId).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "PUBLICACION_NO_EXISTE", "La publicación no existe."));

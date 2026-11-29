@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public record Publicacion(Long id, UUID autorId, String autorNombre, String categoria,
                           String titulo, String contenido, String fecha, boolean esMia,
-                          int totalComentarios) {
+                          int totalComentarios, Map<String,String> atributos, String imagen) {
 
     public static void validar(String titulo, String contenido, String categoria) {
         Map<String, String> campos = new HashMap<>();
@@ -20,7 +20,7 @@ public record Publicacion(Long id, UUID autorId, String autorNombre, String cate
         if (contenido == null || contenido.isBlank()) {
             campos.put("contenido", "El contenido es obligatorio.");
         }
-        if (!Limites.CATEGORIAS_PUBLICACION.contains(categoria)) {
+        if (categoria == null || !Limites.CATEGORIAS_PUBLICACION.contains(categoria)) {
             campos.put("categoria", "La categoría no es válida.");
         }
         if (!campos.isEmpty()) {

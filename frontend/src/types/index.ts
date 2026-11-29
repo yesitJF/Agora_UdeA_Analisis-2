@@ -26,6 +26,9 @@ export interface Autor {
 }
 
 export interface PublicacionResumen {
+  titulo: string
+  area?: string
+  estadoProyecto?: string
   id: string
   autor: Autor
   categoria: string
@@ -37,6 +40,8 @@ export interface PublicacionResumen {
 export interface Publicacion extends PublicacionResumen {
   titulo: string
   contenido: string
+  atributos: Record<string,string>
+  imagen?: string
   esMia: boolean
 }
 
@@ -50,6 +55,10 @@ export interface Comentario {
 export interface Material {
   id: string
   titulo: string
+  programa: string
+  descripcion: string
+  nombreArchivo: string
+  tamanoBytes: number
   tipoArchivo: string
   asignatura: string
   autor: Autor
@@ -91,4 +100,22 @@ export interface EstadoDatos<T> {
   datos: T
   cargando: boolean
   error: string
+}
+
+export interface Reporte {
+  id: number
+  titulo: string
+  contenido: string
+  motivo: string
+  comentario?: string
+  fecha: string
+  reportante: string
+}
+export interface UsuarioAdmin {
+  id: string
+  nombre: string
+  correo: string
+  programa: string
+  fecha_registro: string
+  estado: string
 }

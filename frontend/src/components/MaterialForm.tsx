@@ -94,7 +94,7 @@ export function MaterialForm() {
             id="programaId"
             disabled={cargandoCatalogos}
             value={datos.programaId}
-            onChange={(e) => setDatos({ ...datos, programaId: e.target.value })}
+            onChange={(e) => setDatos({ ...datos, programaId: e.target.value, asignaturaId: "" })}
           >
             <option value="">Selecciona</option>
             {catalogos.programas.map((p) => (
@@ -118,7 +118,7 @@ export function MaterialForm() {
             <option value="">Selecciona</option>
             {catalogos.asignaturas
               .filter(
-                (a) => !datos.programaId || a.programaId === datos.programaId,
+                (a) => !datos.programaId || String(a.programaId) === datos.programaId,
               )
               .map((a) => (
                 <option key={a.id} value={a.id}>

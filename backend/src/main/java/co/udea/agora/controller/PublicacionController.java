@@ -19,15 +19,20 @@ public class PublicacionController {
     }
     @GetMapping
     public PublicacionDtos.Pagina listar(@RequestParam(defaultValue = "") String categoria,
+                                         @RequestParam(defaultValue = "") String q,
+                                         @RequestParam(defaultValue = "false") boolean propias,
+                                         @RequestParam(defaultValue = "false") boolean vigentes,
+                                         @RequestParam(defaultValue = "") String area,
+                                         @RequestParam(defaultValue = "") String estado,
                                          @RequestParam(defaultValue = "1") int pagina,
                                          @RequestParam(defaultValue = "10") int tamano) {
-        var datos = publicaciones.listar(categoria, pagina, tamano, ContextoSeguridad.obtener().id());
+        var datos = publicaciones.listar(categoria, pagina, tamano, ContextoSeguridad.obtener().id(), q, propias, vigentes, area, estado);
         boolean hayMas = datos.size() > tamano;
         return new PublicacionDtos.Pagina(datos.stream().limit(tamano).map(PublicacionDtos::resumen).toList(), hayMas);
     }
     @PostMapping
     public ResponseEntity<PublicacionDtos.Detalle> crear(@RequestBody PublicacionDtos.Crear datos) {
-        Long id = publicaciones.crear(ContextoSeguridad.obtener().id(), datos.titulo(), datos.contenido(), datos.categoria());
+        Long id = publicaciones.crear(ContextoSeguridad.obtener().id(), datos.titulo(), datos.contenido(), datos.categoria(), datos.atributos(), datos.imagen());
         return ResponseEntity.status(201).body(PublicacionDtos.detalle(publicaciones.buscar(id, ContextoSeguridad.obtener().id())));
     }
     @GetMapping("/{id}")

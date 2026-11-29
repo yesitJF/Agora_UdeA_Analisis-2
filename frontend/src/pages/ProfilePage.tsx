@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { HomePage } from "./HomePage"
+import { MaterialsPage } from "./MaterialsPage"
 import { Button } from "../components/Button"
 import { DataState } from "../components/DataState"
 import { PageHeader } from "../components/PageHeader"
@@ -74,6 +76,8 @@ export function ProfilePage() {
             </article>
           ))}
       </DataState>
+      <HomePage propias />
+      <MaterialsPage propias />
     </div>
   )
 }

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { TAMANO_PAGINA } from "../constants/limites"
 import { MENSAJES } from "../constants/mensajes"
 import { api, ErrorApi } from "../services/api"
 import type { Publicacion, PublicacionResumen } from "../types"
 
-export function usePublicaciones(categoria: string) {
+export function usePublicaciones(categoria: string, q = "", propias = false, area = "", estado = "", vigentes = false) {
+  const secuencia = useRef(0)
   const [publicaciones, setPublicaciones] = useState<PublicacionResumen[]>([])
   const [pagina, setPagina] = useState(1)
   const [hayMas, setHayMas] = useState(false)
@@ -14,31 +15,35 @@ export function usePublicaciones(categoria: string) {
 
   const cargar = useCallback(
     async (numero = 1, acumular = false) => {
+      const turno = ++secuencia.current
       acumular ? setCargandoMas(true) : setCargando(true)
       setError("")
       try {
         const resultado = await api.listarPublicaciones(
           categoria,
           numero,
-          TAMANO_PAGINA,
+          TAMANO_PAGINA, {q, propias:String(propias), area, estado, vigentes:String(vigentes)},
         )
+        if (turno !== secuencia.current) return
         setPublicaciones((actuales) =>
           acumular ? [...actuales, ...resultado.items] : resultado.items,
         )
         setHayMas(resultado.hayMas)
         setPagina(numero)
       } catch (e) {
+        if (turno !== secuencia.current) return
         setError(
           e instanceof ErrorApi
             ? e.message
             : MENSAJES.errorPublicaciones,
         )
       } finally {
+        if (turno !== secuencia.current) return
         setCargando(false)
         setCargandoMas(false)
       }
     },
-    [categoria],
+    [categoria,q,propias,area,estado,vigentes],
   )
 
   useEffect(() => void cargar(), [cargar])

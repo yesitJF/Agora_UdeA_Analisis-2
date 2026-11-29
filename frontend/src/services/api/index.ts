@@ -1,4 +1,5 @@
 import type {
+  Reporte, UsuarioAdmin,
   Asignatura,
   Comentario,
   Comunidad,
@@ -34,6 +35,7 @@ export class ErrorApi extends Error {
 async function solicitud<T>(
   ruta: string,
   opciones: RequestInit = {},
+  sinCuerpo = false,
 ): Promise<T> {
   const sesion = obtenerSesion()
   const esFormData = opciones.body instanceof FormData
@@ -71,7 +73,7 @@ async function solicitud<T>(
     )
   }
 
-  if (respuesta.status === 204) return undefined as T
+  if (sinCuerpo || respuesta.status === 204) return undefined as T
   return respuesta.json() as Promise<T>
 }
 
@@ -89,7 +91,7 @@ export const api = {
     solicitud<void>("/api/auth/registro", {
       method: "POST",
       body: JSON.stringify(datos),
-    }),
+    }, true),
   iniciarSesion: (datos: { correo: string; contrasena: string }) =>
     solicitud<Sesion>("/api/auth/login", {
       method: "POST",
@@ -101,10 +103,16 @@ export const api = {
   obtenerPerfil: () => solicitud<Perfil>("/api/perfil/me"),
   actualizarPerfil: (datos: FormData) =>
     solicitud<Perfil>("/api/perfil/me", { method: "PUT", body: datos }),
-  listarPublicaciones: (categoria: string, pagina: number, tamano: number) =>
+  listarPublicaciones: (categoria: string, pagina: number, tamano: number, filtros: Record<string,string> = {}) =>
     solicitud<Pagina<PublicacionResumen>>(
-      `/api/publicaciones${query({ categoria, pagina, tamano })}`,
+      `/api/publicaciones${query({ categoria, pagina, tamano, ...filtros })}`,
     ),
+  reportar: (id: string, motivo: string, comentario: string) =>
+    solicitud<void>(`/api/publicaciones/${id}/reportes`, { method: "POST", body: JSON.stringify({motivo,comentario}) }, true),
+  reportes: () => solicitud<Reporte[]>("/api/admin/reportes"),
+  resolverReporte: (id: number, eliminar: boolean) =>
+    solicitud<void>(`/api/admin/reportes/${id}?eliminar=${eliminar}`, {method:"POST"}),
+  usuarios: (pagina: number) => solicitud<Pagina<UsuarioAdmin>>(`/api/admin/usuarios?pagina=${pagina}`),
   crearPublicacion: (datos: object) =>
     solicitud<Publicacion>("/api/publicaciones", {
       method: "POST",
@@ -122,13 +130,16 @@ export const api = {
       body: JSON.stringify({ contenido }),
     }),
   listarMateriales: (filtros: {
+    propias?: string
     asignaturaId: string
     programaId: string
     pagina: number
     tamano: number
   }) => solicitud<Pagina<Material>>(`/api/materiales${query(filtros)}`),
+  obtenerMaterial: (id: string) => solicitud<Material>(`/api/materiales/${id}`),
+  eliminarMaterial: (id: string) => solicitud<void>(`/api/materiales/${id}`, { method: "DELETE" }),
   publicarMaterial: (datos: FormData) =>
-    solicitud<void>("/api/materiales", { method: "POST", body: datos }),
+    solicitud<void>("/api/materiales", { method: "POST", body: datos }, true),
   descargarMaterial: async (id: string) => {
     const sesion = obtenerSesion()
     const respuesta = await fetch(urlApi(`/api/materiales/${id}/archivo`), {

@@ -1,5 +1,5 @@
 -- Esquema de Ágora UdeA. Este archivo es idempotente para desarrollo local.
-DROP TABLE IF EXISTS material_archivo, material_academico, membresia, comunidad,
+DROP TABLE IF EXISTS reporte, material_archivo, material_academico, membresia, comunidad,
     comentario, publicacion, categoria, perfil_interes, perfil, sesion, usuario,
     asignatura, programa_academico CASCADE;
 
@@ -111,3 +111,19 @@ CREATE TABLE membresia (
     PRIMARY KEY (comunidad_id, usuario_id)
 );
 CREATE INDEX idx_membresia_usuario ON membresia(usuario_id);
+
+ALTER TABLE publicacion ADD COLUMN IF NOT EXISTS atributos JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE publicacion ADD COLUMN IF NOT EXISTS imagen TEXT;
+CREATE INDEX IF NOT EXISTS idx_publicacion_autor_fecha ON publicacion(autor_id, fecha DESC);
+
+CREATE TABLE IF NOT EXISTS reporte (
+    id BIGSERIAL PRIMARY KEY,
+    publicacion_id BIGINT NOT NULL REFERENCES publicacion(id) ON DELETE CASCADE,
+    reportante_id UUID NOT NULL REFERENCES usuario(id),
+    motivo TEXT NOT NULL,
+    comentario TEXT,
+    fecha TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado TEXT NOT NULL DEFAULT 'PENDIENTE' CHECK (estado IN ('PENDIENTE','RESUELTO','DESCARTADO')),
+    UNIQUE(publicacion_id, reportante_id)
+);
+CREATE INDEX IF NOT EXISTS idx_reporte_estado ON reporte(estado, fecha);

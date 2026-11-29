@@ -4,7 +4,7 @@ import { MENSAJES } from "../constants/mensajes"
 import { api, ErrorApi } from "../services/api"
 import type { Asignatura, Material, Programa } from "../types"
 
-export function useMateriales(asignaturaId: string, programaId: string) {
+export function useMateriales(asignaturaId: string, programaId: string, propias = false) {
   const [materiales, setMateriales] = useState<Material[]>([])
   const [catalogos, setCatalogos] = useState<{
     programas: Programa[]
@@ -26,6 +26,7 @@ export function useMateriales(asignaturaId: string, programaId: string) {
       try {
         const [resultado, programas, asignaturas] = await Promise.all([
           api.listarMateriales({
+            propias: String(propias),
             asignaturaId,
             programaId,
             pagina: numero,
@@ -51,7 +52,7 @@ export function useMateriales(asignaturaId: string, programaId: string) {
         setCargandoMas(false)
       }
     },
-    [asignaturaId, programaId],
+    [asignaturaId, programaId, propias],
   )
 
   useEffect(() => void cargar(), [cargar])

@@ -46,11 +46,19 @@ public class MaterialService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "ARCHIVO_INVALIDO", "No fue posible leer el archivo.");
         }
     }
-    public java.util.List<co.udea.agora.repository.MaterialRepository.Resumen> listar(Long asignaturaId, Long programaId, int pagina, int tamano) {
-        return materiales.listar(asignaturaId, programaId, pagina, tamano + 1);
+    public java.util.List<co.udea.agora.repository.MaterialRepository.Resumen> listar(Long asignaturaId, Long programaId, UUID autorId, int pagina, int tamano) {
+        if (pagina<1 || tamano<1 || tamano>50) throw new ValidacionException(Map.of("pagina","Paginación inválida."));
+        return materiales.listar(asignaturaId, programaId, autorId, pagina, tamano);
     }
-    public long contar(Long asignaturaId, Long programaId) {
-        return materiales.contar(asignaturaId, programaId);
+    public long contar(Long asignaturaId, Long programaId, UUID autorId) {
+        return materiales.contar(asignaturaId, programaId, autorId);
+    }
+    public MaterialRepository.Resumen detalle(Long id) {
+        return materiales.detalle(id).orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,"MATERIAL_NO_EXISTE","El material no existe."));
+    }
+    public void eliminar(Long id, UUID autorId) {
+        if (!materiales.eliminar(id,autorId))
+            throw new ApiException(HttpStatus.FORBIDDEN,"NO_AUTORIZADO","Solo puedes eliminar materiales propios existentes.");
     }
     public MaterialAcademico archivo(Long id) {
         MaterialAcademico material = materiales.buscar(id).orElseThrow(

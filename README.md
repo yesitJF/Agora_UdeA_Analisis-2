@@ -3,6 +3,18 @@
 Red social estudiantil de la Universidad de Antioquia. El repositorio contiene
 el frontend React en `frontend/` y el backend Spring Boot en `backend/`.
 
+## Actualizar una instalación de v1 a v2
+
+Con el backend v1 todavía en servicio, aplica la migración sobre la base existente. El archivo `schema.sql` recrea las tablas y se reserva para instalaciones nuevas.
+
+```powershell
+psql -v ON_ERROR_STOP=1 -d agora_udea -f database/release-v2.sql
+```
+
+Despliega después el backend y el frontend de la misma revisión. Configura `FILE_STORAGE=postgres` para conservar los archivos tras reinicios. La migración repara los dos PDF de ejemplo identificados por sus bytes originales. Los archivos que solo estuvieron en memoria y ya se perdieron requieren una nueva carga del original.
+
+En v2, Inicio permite buscar en títulos y contenido. Los tableros Anuncios, Proyectos y Ofertas comparten el formulario de publicación con campos propios de cada categoría. Mi perfil reúne las publicaciones y los materiales del estudiante. La vista Administración aparece al iniciar sesión con una cuenta cuyo rol en PostgreSQL es `ADMINISTRADOR`.
+
 ## Informe de Fase 1: frontend existente
 
 La capa API está centralizada en
