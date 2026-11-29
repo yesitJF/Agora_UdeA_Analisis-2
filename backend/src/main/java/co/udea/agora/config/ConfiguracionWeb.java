@@ -4,6 +4,7 @@ import java.util.Arrays;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import co.udea.agora.security.AutenticacionInterceptor;
 
@@ -11,16 +12,24 @@ import co.udea.agora.security.AutenticacionInterceptor;
 public class ConfiguracionWeb implements WebMvcConfigurer {
 
     private final String[] origenesPermitidos;
+    private final String urlFrontend;
     private final AutenticacionInterceptor autenticacionInterceptor;
 
     public ConfiguracionWeb(
             @Value("${app.cors-origins:http://localhost:5173}") String origenes,
+            @Value("${app.frontend-url}") String urlFrontend,
             AutenticacionInterceptor autenticacionInterceptor) {
+        this.urlFrontend = urlFrontend;
         this.origenesPermitidos = Arrays.stream(origenes.split(","))
                 .map(String::trim)
                 .filter(origen -> !origen.isBlank())
                 .toArray(String[]::new);
         this.autenticacionInterceptor = autenticacionInterceptor;
+    }
+
+    @Override
+    public void addViewControllers(ViewControllerRegistry registro) {
+        registro.addRedirectViewController("/", urlFrontend);
     }
 
     @Override

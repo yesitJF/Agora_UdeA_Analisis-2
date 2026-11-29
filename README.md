@@ -100,9 +100,8 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm build
 ```
 
-La carpeta `frontend/public/_redirects` contiene la regla
-`/* /index.html 200`, necesaria para que las rutas de React Router funcionen
-en un Static Site.
+Para abrir el frontend local, usa la URL que imprime Vite. Puedes definir
+`FRONTEND_URL` en el backend para que su ruta raíz redirija a esa dirección.
 
 ## Fase 2: línea base funcional
 
@@ -226,8 +225,9 @@ Render proporciona `PORT`; el backend escucha `server.port=${PORT:8080}`.
 5. Define `VITE_API_URL` con la URL pública del Web Service, por ejemplo
    `https://agora-backend.onrender.com`.
 
-La regla `frontend/public/_redirects` se copiará a `dist/_redirects` durante
-el build y mantendrá funcionando las rutas directas del frontend.
+En el Static Site de Render, abre **Redirects/Rewrites** y guarda una regla
+con **Source** `/*`, **Destination** `/index.html` y **Action** `Rewrite`.
+Esto permite abrir o recargar directamente rutas como `/login` y `/registro`.
 
 ### 4. Conectar CORS y verificar
 
