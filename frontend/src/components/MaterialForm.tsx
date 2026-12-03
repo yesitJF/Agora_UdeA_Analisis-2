@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useNavigate } from "react-router"
-import { MATERIAL_FORMATOS, MATERIAL_MAX_MB } from "../constants/limites"
+import { BYTES_POR_MB, MATERIAL_FORMATOS, MATERIAL_MAX_MB } from "../constants/limites"
 import { MENSAJES } from "../constants/mensajes"
 import { usePublicarMaterial } from "../hooks/useMateriales"
 import { ErrorApi } from "../services/api"
@@ -31,7 +31,7 @@ export function MaterialForm() {
     if (!file) return
     if (
       !MATERIAL_FORMATOS.includes(file.type) ||
-      file.size > MATERIAL_MAX_MB * 1024 * 1024
+      file.size > MATERIAL_MAX_MB * BYTES_POR_MB
     ) {
       setArchivo(null)
       return setErrores((actuales) => ({

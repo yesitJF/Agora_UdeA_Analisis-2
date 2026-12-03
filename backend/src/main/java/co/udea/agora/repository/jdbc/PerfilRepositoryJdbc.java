@@ -1,7 +1,6 @@
 package co.udea.agora.repository.jdbc;
 
 import co.udea.agora.repository.PerfilRepository;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

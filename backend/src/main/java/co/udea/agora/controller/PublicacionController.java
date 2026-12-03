@@ -1,7 +1,7 @@
 package co.udea.agora.controller;
 
+import co.udea.agora.config.Limites;
 import co.udea.agora.dto.PublicacionDtos;
-import co.udea.agora.repository.ComentarioRepository;
 import co.udea.agora.security.ContextoSeguridad;
 import co.udea.agora.service.ComentarioService;
 import co.udea.agora.service.PublicacionService;
@@ -25,7 +25,7 @@ public class PublicacionController {
                                          @RequestParam(defaultValue = "") String area,
                                          @RequestParam(defaultValue = "") String estado,
                                          @RequestParam(defaultValue = "1") int pagina,
-                                         @RequestParam(defaultValue = "10") int tamano) {
+                                         @RequestParam(defaultValue = "" + Limites.PAGINA_PREDETERMINADA_TAMANO) int tamano) {
         var datos = publicaciones.listar(categoria, pagina, tamano, ContextoSeguridad.obtener().id(), q, propias, vigentes, area, estado);
         boolean hayMas = datos.size() > tamano;
         return new PublicacionDtos.Pagina(datos.stream().limit(tamano).map(PublicacionDtos::resumen).toList(), hayMas);

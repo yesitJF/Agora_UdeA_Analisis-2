@@ -26,9 +26,11 @@ public class MaterialService {
                       Long programaId, MultipartFile archivo) {
         if (titulo == null || titulo.isBlank() || asignaturaId == null || programaId == null || archivo == null
                 || archivo.isEmpty()) throw new ValidacionException(Map.of("material", "Título, asignatura, programa y archivo son obligatorios."));
-        if (archivo.getSize() > 20L * 1024 * 1024 || !Limites.TIPOS_ARCHIVO_MATERIAL.contains(archivo.getContentType()))
+        if (archivo.getSize() > Limites.MATERIAL_BYTES_MAX)
             throw new ValidacionException(Map.of("archivo", "El archivo debe ser PDF, DOCX, PPTX o XLSX y no superar 20 MB."));
         try {
+            byte[] contenido = archivo.getBytes();
+            FormatoAcademico.validar(archivo.getOriginalFilename(), archivo.getContentType(), contenido);
             MaterialAcademico material = MaterialAcademico.builder()
                     .autorId(autorId)
                     .asignaturaId(asignaturaId)
@@ -40,14 +42,14 @@ public class MaterialService {
                     .tamanoBytes(archivo.getSize())
                     .build();
             Long id = materiales.crear(material);
-            almacenamiento.guardar(id, archivo.getBytes());
+            almacenamiento.guardar(id, contenido);
             return id;
         } catch (java.io.IOException excepcion) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "ARCHIVO_INVALIDO", "No fue posible leer el archivo.");
         }
     }
     public java.util.List<co.udea.agora.repository.MaterialRepository.Resumen> listar(Long asignaturaId, Long programaId, UUID autorId, int pagina, int tamano) {
-        if (pagina<1 || tamano<1 || tamano>50) throw new ValidacionException(Map.of("pagina","Paginación inválida."));
+        if (pagina<1 || tamano<1 || tamano > Limites.PAGINA_TAMANO_MAX) throw new ValidacionException(Map.of("pagina","Paginación inválida."));
         return materiales.listar(asignaturaId, programaId, autorId, pagina, tamano);
     }
     public long contar(Long asignaturaId, Long programaId, UUID autorId) {

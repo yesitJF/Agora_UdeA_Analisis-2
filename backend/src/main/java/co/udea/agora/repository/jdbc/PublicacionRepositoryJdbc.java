@@ -3,7 +3,6 @@ package co.udea.agora.repository.jdbc;
 import co.udea.agora.model.Publicacion;
 import co.udea.agora.repository.ComentarioRepository;
 import co.udea.agora.repository.PublicacionRepository;
-import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 @Repository
 public class PublicacionRepositoryJdbc implements PublicacionRepository, ComentarioRepository {
@@ -57,12 +57,12 @@ public class PublicacionRepositoryJdbc implements PublicacionRepository, Comenta
         StringBuilder filtro = new StringBuilder();
         var args = new java.util.ArrayList<Object>();
         args.add(usuarioId);
-        if (!categoria.isBlank()) { filtro.append(" AND c.nombre=?"); args.add(categoria); }
+        if (StringUtils.hasText(categoria)) { filtro.append(" AND c.nombre=?"); args.add(categoria); }
         if (propias) { filtro.append(" AND p.autor_id=?"); args.add(usuarioId); }
         if (vigentes) filtro.append(" AND p.atributos->>'vigencia' >= to_char(now() at time zone 'America/Bogota','YYYY-MM-DD')");
-        if (!area.isBlank()) { filtro.append(" AND lower(p.atributos->>'area')=lower(?)"); args.add(area.trim()); }
-        if (!estado.isBlank()) { filtro.append(" AND p.atributos->>'estado'=?"); args.add(estado); }
-        if (!q.isBlank()) {
+        if (StringUtils.hasText(area)) { filtro.append(" AND lower(p.atributos->>'area')=lower(?)"); args.add(area.trim()); }
+        if (StringUtils.hasText(estado)) { filtro.append(" AND p.atributos->>'estado'=?"); args.add(estado); }
+        if (StringUtils.hasText(q)) {
             String normalizar = "lower(translate(normalize(%s, NFC),'ÁÉÍÓÚÜáéíóúü','AEIOUUaeiouu'))";
             filtro.append(" AND (strpos(" + normalizar.formatted("p.titulo") + "," + normalizar.formatted("?") + ")>0 OR strpos("
                     + normalizar.formatted("p.contenido") + "," + normalizar.formatted("?") + ")>0)");

@@ -3,6 +3,10 @@
 Red social estudiantil de la Universidad de Antioquia. El repositorio contiene
 el frontend React en `frontend/` y el backend Spring Boot en `backend/`.
 
+## Calidad, seguridad y gestión del Release v2
+
+El [informe del punto 7](docs/punto-7.md) reúne los resultados de Maven, JaCoCo y Playwright, la matriz de trazabilidad, el registro de deuda técnica y los pasos para reproducir las pruebas con una base temporal.
+
 ## Actualizar una instalación de v1 a v2
 
 Con el backend v1 todavía en servicio, aplica la migración sobre la base existente. El archivo `schema.sql` recrea las tablas y se reserva para instalaciones nuevas.

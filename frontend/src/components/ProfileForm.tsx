@@ -1,5 +1,6 @@
 import { useState } from "react"
 import {
+  BYTES_POR_MB,
   FOTO_FORMATOS,
   FOTO_PERFIL_MAX_MB,
   PERFIL_DESCRIPCION_MAX,
@@ -38,7 +39,7 @@ export function ProfileForm({
     if (!file) return
     if (
       !FOTO_FORMATOS.includes(file.type) ||
-      file.size > FOTO_PERFIL_MAX_MB * 1024 * 1024
+      file.size > FOTO_PERFIL_MAX_MB * BYTES_POR_MB
     )
       return setErrores({ ...errores, foto: MENSAJES.archivoFoto })
     setFoto(file)

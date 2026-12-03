@@ -31,7 +31,7 @@ public class PerfilService {
         if (!campos.isEmpty()) throw new ValidacionException(campos);
         byte[] bytes = null; String tipo = null;
         if (foto != null && !foto.isEmpty()) {
-            if (foto.getSize() > 2L * 1024 * 1024) throw new ValidacionException(Map.of("foto", "La foto no puede superar 2 MB."));
+            if (foto.getSize() > Limites.FOTO_BYTES_MAX) throw new ValidacionException(Map.of("foto", "La foto no puede superar 2 MB."));
             try {
                 bytes = foto.getBytes(); tipo = detectarTipo(bytes);
                 if (tipo == null) throw new ValidacionException(Map.of("foto", "La foto debe ser JPG o PNG."));

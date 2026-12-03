@@ -1,5 +1,6 @@
 package co.udea.agora.service;
 
+import co.udea.agora.config.Limites;
 import co.udea.agora.exception.ValidacionException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -45,7 +46,7 @@ final class CamposPublicacion {
     private static void validarImagen(String categoria, String imagen) {
         var formatos = Map.of("data:image/jpeg;base64,", new byte[]{(byte)255,(byte)216,(byte)255},
                 "data:image/png;base64,", new byte[]{(byte)137,80,78,71,13,10,26,10});
-        int limite = 5*1024*1024;
+        int limite = Limites.IMAGEN_OFERTA_BYTES_MAX;
         if ("Producto o servicio".equals(categoria) && imagen.length() <= 30 + 4*((limite+2)/3)) {
             for (var formato : formatos.entrySet()) {
                 if (!imagen.startsWith(formato.getKey())) continue;

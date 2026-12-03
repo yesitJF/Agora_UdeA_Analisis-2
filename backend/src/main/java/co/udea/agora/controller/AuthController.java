@@ -1,7 +1,6 @@
 package co.udea.agora.controller;
 
 import co.udea.agora.dto.AuthDtos;
-import co.udea.agora.security.ContextoSeguridad;
 import co.udea.agora.service.AutenticacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;

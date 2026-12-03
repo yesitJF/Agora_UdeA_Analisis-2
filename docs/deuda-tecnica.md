@@ -1,0 +1,18 @@
+# Deuda técnica del Release v2
+
+| ID | Deuda y prioridad | Impacto | Estrategia de mejora | Estado en esta rama |
+|---|---|---|---|---|
+| DT01 | Archivos en BYTEA · Media | Los binarios hacen crecer la base y sus respaldos. | Medir volumen y tiempos de restauración antes de evaluar otra implementación de `FileStorage`. | Pendiente. PostgreSQL sigue siendo el almacenamiento predeterminado. |
+| DT02 | Cobertura automatizada insuficiente · Alta | Un cambio puede romper reglas de los dos releases. | Vincular las 20 HU a JUnit y Mockito, comprobar el SQL con PostgreSQL y los flujos completos con Playwright. Revisar cobertura y regresiones en cada PR. | Atendida para los casos del punto 7. La matriz detalla el alcance medido. |
+| DT03 | Límites numéricos dispersos · Baja | La paginación, la búsqueda y los tamaños de archivo podían divergir entre capas. | Usar constantes en `Limites.java` y `frontend/src/constants/limites.ts`; revisar también los límites de transporte y del esquema al cambiar un tamaño. | Atendida para las reglas revisadas. El límite de multipart y el CHECK de PostgreSQL siguen protegiendo sus propias capas. |
+| DT04 | Control de permisos administrativos · Alta | Una ruta sin autorización podría exponer datos o permitir moderación indebida. | Exigir rol antes del acceso al repositorio y probar acceso por HTTP como estudiante, administrador y sesión ausente. | El Release v2 ya valida `ADMINISTRADOR` al listar usuarios, consultar reportes y resolverlos. Se añadieron pruebas de regresión. |
+| DT05 | Token en localStorage · Alta | Un XSS en el origen del frontend puede leer el token. | Diseñar cookies HttpOnly y Secure, SameSite, dominios de Render, envío de credenciales CORS, CSRF, expiración y cierre de sesión. Validar la transición en un entorno previo a producción. | Pendiente. |
+| DT06 | Capacidad de la infraestructura inicial · Media | La reactivación y la concurrencia pueden elevar los tiempos de respuesta. | Medir arranque y carga con volúmenes representativos antes de decidir un plan de alojamiento. | Pendiente. El tiempo de búsqueda local solo comprueba el escenario 2.2. |
+| DT07 | Validación insuficiente del archivo académico · Alta | Un archivo puede tener una etiqueta PDF u Office incompatible con su contenido. | Validar tamaño, extensión, MIME y estructura. Evaluar cuarentena y análisis antimalware antes de distribuir contenido a mayor escala. | Validación de formato implementada y cubierta por pruebas. Sigue pendiente el análisis antimalware. |
+| DT08 | Observabilidad limitada · Media | Los errores, la saturación y los fallos de dependencias son difíciles de detectar. | Evaluar Actuator en una prueba controlada, definir alertas y revisar qué información se registra. | Evaluada y pendiente. El endpoint público actual `/api/salud` confirma que la aplicación responde. Para Actuator se propone exponer solo `health` sin detalles y probar que `env`, `configprops`, `heapdump` y `metrics` son inaccesibles públicamente antes de habilitarlo. |
+
+## Revisión antes de usar datos reales
+
+El seed y los ejemplos históricos del README usan una contraseña de demostración compartida, también para una cuenta administrativa. Antes de admitir usuarios reales, retirar las cuentas de muestra o restablecer sus contraseñas individualmente, invalidar sus sesiones y comprobar los roles. Las pruebas crean identidades sintéticas y claves efímeras. No necesitan las cuentas del seed.
+
+El registro valida el dominio del correo. La verificación de su titularidad (R10), la limitación de solicitudes, las alertas, los ensayos de restauración y la auditoría de moderación siguen siendo tareas de operación. Las probabilidades de la matriz universitaria son estimaciones cualitativas.

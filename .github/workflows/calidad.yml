@@ -1,0 +1,54 @@
+name: Calidad del Release v2
+on:
+  pull_request:
+  push:
+    branches: [feature/calidad-seguridad-punto7]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - name: Comprobar TypeScript y compilar con Vite
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit
+          pnpm build
+          pnpm exec playwright install --with-deps chromium
+      - name: Ejecutar JUnit, PostgreSQL 17 con Testcontainers y Playwright
+        working-directory: backend
+        shell: bash
+        run: |
+          mkdir -p target
+          bash ./mvnw -B -ntp -Paceptacion verify | tee target/punto7-maven.log
+      - name: Conservar evidencia
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencia-punto-7
+          path: |
+            backend/target/punto7-maven.log
+            backend/target/surefire-reports/*.txt
+            backend/target/failsafe-reports/*.txt
+            backend/target/site/jacoco*/
+            backend/target/aceptacion/html/
+            backend/target/aceptacion/playwright.xml

@@ -2,7 +2,7 @@ import { useState } from "react"
 import { areas, estadosProyecto, etiquetas, tableros, tiposAnuncio } from "../constants/publicaciones"
 import { useNavigate, useSearchParams } from "react-router"
 import { CATEGORIAS_PUBLICACION } from "../constants/catalogos"
-import { PUBLICACION_TITULO_MAX } from "../constants/limites"
+import { BYTES_POR_MB, FOTO_FORMATOS, IMAGEN_OFERTA_MAX_MB, PUBLICACION_TITULO_MAX } from "../constants/limites"
 import { MENSAJES } from "../constants/mensajes"
 import { useCrearPublicacion } from "../hooks/usePublicaciones"
 import { ErrorApi } from "../services/api"
@@ -34,7 +34,7 @@ export function PublicationForm() {
     try {
       let contenidoImagen: string | undefined
       if (imagen && datos.categoria === "Producto o servicio") {
-        if (!["image/jpeg","image/png"].includes(imagen.type) || imagen.size>5*1024*1024)
+        if (!FOTO_FORMATOS.includes(imagen.type) || imagen.size > IMAGEN_OFERTA_MAX_MB * BYTES_POR_MB)
           throw new Error("Selecciona una imagen JPG o PNG de máximo 5 MB.")
         contenidoImagen = await new Promise<string>((resolve,reject)=>{
           const lector = new FileReader()

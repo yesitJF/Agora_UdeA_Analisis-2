@@ -1,3 +1,4 @@
+import { BUSQUEDA_MIN } from "../constants/limites"
 import { useState } from "react"
 import { areas, estadosProyecto } from "../constants/publicaciones"
 import { Link, useLocation } from "react-router"
@@ -32,7 +33,7 @@ export function HomePage({ seccion = "", propias = false }: { seccion?: string; 
       {mensaje && !propias && <div className="alerta exito" role="status">{mensaje}</div>}
       <form className="filtros-select" onSubmit={e => { e.preventDefault(); setQ(texto.trim()) }}>
         <label>Buscar en título o contenido
-          <input type="search" value={texto} minLength={3} onChange={e=>{setTexto(e.target.value); e.target.setCustomValidity(e.target.value.trim().length>0 && e.target.value.trim().length<3 ? "Ingresa al menos 3 caracteres." : ""); if (!e.target.value) setQ("")}} />
+          <input type="search" value={texto} minLength={BUSQUEDA_MIN} onChange={e=>{setTexto(e.target.value); e.target.setCustomValidity(e.target.value.trim().length>0 && e.target.value.trim().length < BUSQUEDA_MIN ? "Ingresa al menos 3 caracteres." : ""); if (!e.target.value) setQ("")}} />
         </label>
         <Button type="submit">Buscar</Button>
       </form>

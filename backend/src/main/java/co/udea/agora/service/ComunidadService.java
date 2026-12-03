@@ -3,7 +3,6 @@ package co.udea.agora.service;
 import co.udea.agora.exception.ApiException;
 import co.udea.agora.exception.ValidacionException;
 import co.udea.agora.repository.ComunidadRepository;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

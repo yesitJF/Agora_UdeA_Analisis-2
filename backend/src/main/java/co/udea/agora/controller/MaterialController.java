@@ -1,10 +1,10 @@
 package co.udea.agora.controller;
 
+import co.udea.agora.config.Limites;
 import co.udea.agora.dto.MaterialDtos;
 import co.udea.agora.model.MaterialAcademico;
 import co.udea.agora.security.ContextoSeguridad;
 import co.udea.agora.service.MaterialService;
-import java.util.List;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +20,7 @@ public class MaterialController {
                                       @RequestParam(required = false) Long programaId,
                                       @RequestParam(defaultValue = "false") boolean propias,
                                       @RequestParam(defaultValue = "1") int pagina,
-                                      @RequestParam(defaultValue = "10") int tamano) {
+                                      @RequestParam(defaultValue = "" + Limites.PAGINA_PREDETERMINADA_TAMANO) int tamano) {
         var autor = propias ? ContextoSeguridad.obtener().id() : null;
         var datos = materiales.listar(asignaturaId, programaId, autor, pagina, tamano);
         boolean hayMas = datos.size() > tamano;

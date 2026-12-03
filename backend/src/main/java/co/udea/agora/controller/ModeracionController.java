@@ -1,5 +1,6 @@
 package co.udea.agora.controller;
 
+import co.udea.agora.config.Limites;
 import co.udea.agora.security.ContextoSeguridad;
 import co.udea.agora.service.ModeracionService;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,6 @@ public class ModeracionController {
     @GetMapping("/admin/usuarios")
     public Map<String,Object> usuarios(@RequestParam(defaultValue="1") int pagina) {
         var filas = servicio.usuarios(ContextoSeguridad.obtener(),pagina);
-        return Map.of("items",filas.stream().limit(10).toList(),"hayMas",filas.size()>10);
+        return Map.of("items",filas.stream().limit(Limites.PAGINA_PREDETERMINADA_TAMANO).toList(),"hayMas",filas.size()>Limites.PAGINA_PREDETERMINADA_TAMANO);
     }
 }
